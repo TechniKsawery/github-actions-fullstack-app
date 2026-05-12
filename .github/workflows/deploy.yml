@@ -1,0 +1,51 @@
+name: Deploy
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build_image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: docker build -t go-docker:latest ./go-docker
+      - name: Summary
+        run: |
+          echo "### Build Summary" >> $GITHUB_STEP_SUMMARY
+          echo "- Event: ${{ github.event_name }}" >> $GITHUB_STEP_SUMMARY
+          echo "- Ref: ${{ github.ref }}" >> $GITHUB_STEP_SUMMARY
+          echo "- Hash: ${{ github.sha }}" >> $GITHUB_STEP_SUMMARY
+
+  simulate_deploy:
+    needs: build_image
+    if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Docker Compose
+        run: docker compose -f go-docker/docker-compose.yml up -d --build
+      - name: Health Check
+        run: |
+          sleep 5
+          curl -v http://localhost:8080/health
+      - name: Logs and Status
+        if: always()
+        run: |
+          docker compose -f go-docker/docker-compose.yml logs > docker-logs.txt
+          docker compose -f go-docker/docker-compose.yml ps > docker-ps.txt
+      - name: Export Image
+        run: docker save go-docker:latest | gzip > go-docker.tar.gz
+      - name: Upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: deploy-files
+          path: |
+            docker-logs.txt
+            docker-ps.txt
+            go-docker.tar.gz
+      - name: Summary
+        run: echo "Deploy completed" >> $GITHUB_STEP_SUMMARY
+      - name: Cleanup
+        if: always()
+        run: docker compose -f go-docker/docker-compose.yml down -v
