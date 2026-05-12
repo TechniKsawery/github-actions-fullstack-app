@@ -1,0 +1,2 @@
+blad 1: w dockerfile byla zla nazwa binarki CMD ./app zamiast ./server przez co kontener sie nie podnosil
+blad 2: w docker-compose porty byly zle ustawione 8080:8081 a apka biega na 8080 wiec healthcheck nie mogl sie polaczyc
