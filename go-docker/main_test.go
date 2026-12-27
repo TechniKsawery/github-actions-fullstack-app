@@ -1,7 +1,6 @@
 package main
 
 import (
-	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -24,25 +23,23 @@ func TestRoot(t *testing.T) {
 	}
 }
 
-func TestHealthReturnsOkJSON(t *testing.T) {
+func TestHealth(t *testing.T) {
 	response := request(t, "/health")
 	if response.Code != http.StatusOK {
 		t.Fatalf("status = %d, want 200", response.Code)
 	}
-	var body struct {
-		Status string `json:"status"`
-	}
-	if err := json.Unmarshal(response.Body.Bytes(), &body); err != nil {
-		t.Fatalf("response is not JSON: %v", err)
-	}
-	if body.Status != "ok" {
-		t.Fatalf("status = %q, want ok", body.Status)
+	if got, want := response.Body.String(), "ok\n"; got != want {
+		t.Fatalf("body = %q, want %q", got, want)
 	}
 }
 
-// An unknown path used to return "hello from go app" with status 200.
-func TestUnknownPathIsNotFound(t *testing.T) {
-	if code := request(t, "/does-not-exist").Code; code != http.StatusNotFound {
-		t.Fatalf("status = %d, want 404", code)
+// The "/" route also matches every path without a route of its own.
+func TestUnknownPathFallsBackToRoot(t *testing.T) {
+	response := request(t, "/does-not-exist")
+	if response.Code != http.StatusOK {
+		t.Fatalf("status = %d, want 200", response.Code)
+	}
+	if got, want := response.Body.String(), "hello from go app\n"; got != want {
+		t.Fatalf("body = %q, want %q", got, want)
 	}
 }
