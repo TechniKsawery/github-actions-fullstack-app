@@ -27,8 +27,12 @@ jobs:
         run: docker compose -f go-docker/docker-compose.yml up -d --build
       - name: Health Check
         run: |
-          sleep 5
-          curl -v http://localhost:8080/health
+          for i in $(seq 1 10); do
+            curl --fail --silent http://localhost:8080/health && exit 0
+            sleep 2
+          done
+          echo "Aplikacja nie odpowiedziała na /health" >&2
+          exit 1
       - name: Logs and Status
         if: always()
         run: |
