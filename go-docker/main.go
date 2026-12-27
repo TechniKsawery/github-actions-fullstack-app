@@ -12,16 +12,12 @@ func newServer() http.Handler {
 	mux := http.NewServeMux()
 
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path != "/" {
-			http.NotFound(w, r)
-			return
-		}
 		fmt.Fprintln(w, "hello from go app")
 	})
 
 	mux.HandleFunc("/health", func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Content-Type", "application/json")
-		fmt.Fprintln(w, `{"status":"ok"}`)
+		w.WriteHeader(http.StatusOK)
+		fmt.Fprintln(w, "ok")
 	})
 
 	return mux

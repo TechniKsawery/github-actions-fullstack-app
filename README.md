@@ -11,7 +11,7 @@ Katalog [`go-docker/`](go-docker/):
 | Ścieżka | Odpowiedź |
 | --- | --- |
 | `GET /` | `hello from go app` |
-| `GET /health` | `{"status":"ok"}` |
+| `GET /health` | `ok` |
 
 Port można zmienić zmienną `PORT` (domyślnie 8080).
 
@@ -32,7 +32,7 @@ cd go-docker
 go test ./...
 ```
 
-Testy sprawdzają obie trasy przez `httptest`, w tym to, że nieznana ścieżka zwraca 404 zamiast strony głównej. CI uruchamia `gofmt`, `go vet` i testy, a workflow [`deploy.yml`](.github/workflows/deploy.yml) buduje obraz, podnosi `docker compose` i czeka na `/health` z ponawianiem.
+Testy sprawdzają obie trasy przez `httptest` oraz to, że nieznana ścieżka trafia do trasy `/`. CI uruchamia `gofmt`, `go vet` i testy, a workflow [`deploy.yml`](.github/workflows/deploy.yml) buduje obraz, podnosi `docker compose` i czeka na `/health` z ponawianiem.
 
 ## Znalezione błędy
 
